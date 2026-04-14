@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Dashboard - Tutor</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+    <header>
+        <h1>Informes</h1>
+    </header>
+    <section>
+        <h2>Mis informes de tutorias</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Título</th>
+                    <th>Fecha</th>
+                    <th>Archivo</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="informe : ${informes}">
+                    <td th:text="${informe.titulo}">Titulo</td>
+                    <td th:text="${informe.fecha}">Fecha</td>
+                    <td><a th:href="'/uploads/' + ${informe.archivo}" target="_blank">Ver archivo</a></td>
+                    <td th:text="${informe.estado}">Estado</td>
+                    <td>
+                        <a th:if="${informe.estado == 'pendiente' or informe.estado == 'rechazado'}" 
+                           th:href="'/tutor/editar-informe?id=' + ${informe.id}">Editar</a>
+                        <a th:if="${informe.estado == 'pendiente' or informe.estado == 'rechazado'}" 
+                           th:href="'/tutor/eliminar-informe?id=' + ${informe.id}"
+                           onclick="return confirm('¿Eliminar este informe?')">Eliminar</a>
+                        <span th:if="${informe.estado == 'aprobado'}">---</span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <button type="button" onclick="window.location.href='subir-informe'">Subir nuevo informe</button>
+        <button type="button" onclick="window.location.href='/logout'">Cerrar sesión</button>
+    </section>
+    <footer>
+        <p>Sistema Tutorías - 2026</p>
+    </footer>
+</body>
+
+</html>

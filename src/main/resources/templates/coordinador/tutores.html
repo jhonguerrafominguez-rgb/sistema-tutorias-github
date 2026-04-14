@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Coordinador - Tutores</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header>
+        <h1>Panel del coordinador</h1>
+    </header>
+    <section>
+        <h2>Lista de tutores</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Email</th>
+                    <th>Informes</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="tutor : ${tutores}">
+                    <td th:text="${tutor.nombre}">Nombre</td>
+                    <td th:text="${tutor.email}">Email</td>
+                    <td>
+                        <a th:href="'/coordinador/informes?tutorId=' + ${tutor.id}">Ver informes</a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <br>
+        <button type="button" onclick="window.location.href='/logout'">Cerrar sesión</button>
+    </section>
+    <footer>
+        <p>Sistema Tutorías - 2026</p>
+    </footer>
+</body>
+</html>

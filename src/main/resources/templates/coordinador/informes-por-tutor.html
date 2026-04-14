@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Coordinador - Informes del tutor</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header>
+        <h1>Informes del tutor</h1>
+    </header>
+    <section>
+        <h2>Lista de informes</h2>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>Título</th>
+                    <th>Fecha</th>
+                    <th>Estado</th>
+                    <th>Archivo</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="informe : ${informes}">
+                    <td th:text="${informe.titulo}">Título</td>
+                    <td th:text="${informe.fecha}">Fecha</td>
+                    <td th:text="${informe.estado}">Estado</td>
+                    <td><a th:href="'/uploads/' + ${informe.archivo}" target="_blank">Ver archivo</a></td>
+                    <td>
+                        <form th:if="${informe.estado == 'pendiente'}" action="/coordinador/cambiar-estado" method="post">
+                            <input type="hidden" name="id" th:value="${informe.id}">
+                            <input type="hidden" name="estado" value="aprobado">
+                            <input type="hidden" name="tutorId" th:value="${tutorId}">
+                            <button type="submit" class="aprobar">Aprobar</button>
+                        </form>
+
+                        <form th:if="${informe.estado == 'pendiente'}" action="/coordinador/cambiar-estado" method="post">
+                            <input type="hidden" name="id" th:value="${informe.id}">
+                            <input type="hidden" name="estado" value="rechazado">
+                            <input type="hidden" name="tutorId" th:value="${tutorId}">
+                            <button type="submit" class="rechazar">Rechazar</button>
+                        </form>
+                        
+                        <span th:unless="${informe.estado == 'pendiente'}" th:text="${informe.estado}"></span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <br>
+        <a href="/coordinador/tutores">← Volver a lista de tutores</a>
+        <br><br>
+    </section>
+    <footer>
+        <p>Sistema Tutorías - 2026</p>
+    </footer>
+</body>
+</html>

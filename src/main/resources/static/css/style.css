@@ -1,0 +1,102 @@
+header h1 {
+    color: white;
+    background-color: red;
+    padding: 0.5rem;
+    width: 28rem;
+    border-radius: 1rem;
+}
+
+body {
+    background-color: darkorange;
+    margin-left: 2rem;
+}
+
+section {
+    color: black;
+    background-color: white;
+    max-width: 30rem;
+    padding: 1rem;
+    border-radius: 1rem;
+}
+
+section h2 {
+    color: blue;
+}
+
+footer p {
+    color: white;
+    cursor: pointer;
+}
+
+footer p:hover {
+    color: yellow;
+}
+
+section button {
+    border-radius: 0.2rem;
+    cursor: pointer;
+    padding: 0.2rem;
+}
+
+section button:hover {
+    background-color: lightgray;
+}
+
+table {
+    border-collapse: collapse;
+    margin-bottom: 0.5rem;
+    width: 20rem;
+    height: 15rem;
+}
+
+section table th,
+section table td {
+    border: 1px solid black;
+    padding: 0.5rem;
+}
+
+textarea {
+    resize: none;
+}
+
+.aprobar {
+    background-color: chartreuse;
+    color: black;
+    border: none;
+    border-radius: 0.3rem;
+    padding: 0.3rem 0.8rem;
+    cursor: pointer;
+    margin-right: 0.3rem;
+    margin-bottom: 0.3rem;
+    width: 5rem;
+}
+
+.rechazar {
+    background-color: red;
+    color: black;
+    border: none;
+    border-radius: 0.3rem;
+    padding: 0.3rem 0.8rem;
+    cursor: pointer;
+    margin-right: 0.3rem;
+    margin-bottom: 0.3rem;
+    width: 5rem;
+}
+
+.aprobar:hover {
+    background-color: darkgreen;
+}
+
+.rechazar:hover {
+    background-color: darkred;
+}
+
+.aprobar:disabled,
+.rechazar:disabled {
+    background-color: gray;
+    cursor: not-allowed;
+}
+
+.error {
+    color:red;
+}

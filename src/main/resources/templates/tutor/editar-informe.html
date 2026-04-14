@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Editar Informe - Tutor</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header>
+        <h1>Editar informe</h1>
+    </header>
+    <section>
+        <form action="/tutor/actualizar-informe" method="POST" enctype="multipart/form-data">
+            <input type="hidden" name="id" th:value="${informe.id}">
+            
+            <label for="titulo">Título:</label>
+            <input type="text" id="titulo" name="titulo" th:value="${informe.titulo}" required>
+            <br><br>
+            
+            <label for="archivo">Archivo (dejar vacío para mantener actual):</label>
+            <input type="file" id="archivo" name="archivo" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx">
+            <br><br>
+            
+            <button type="submit">Guardar cambios</button>
+            <button type="button" onclick="window.location.href='/tutor/dashboard'">Cancelar</button>
+        </form>
+    </section>
+    <footer>
+        <p>Sistema Tutorías - 2026</p>
+    </footer>
+</body>
+</html>
