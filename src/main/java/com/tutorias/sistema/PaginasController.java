@@ -242,7 +242,8 @@ public class PaginasController {
                                 @RequestParam String estado,
                                 @RequestParam int tutorId) {
         Sistema sistema = new Sistema();
-        sistema.actualizarEstado(id, estado);
+        // Para aprobar, el motivo es null
+        sistema.actualizarEstado(id, estado, null);
         return "redirect:/coordinador/informes?tutorId=" + tutorId;
     }
     
@@ -301,4 +302,44 @@ public class PaginasController {
         }
     }
     
+    @GetMapping("/coordinador/motivo-rechazo")
+    public String mostrarMotivoRechazo(@RequestParam int id, @RequestParam int tutorId, Model model) {
+        model.addAttribute("id", id);
+        model.addAttribute("tutorId", tutorId);
+        return "coordinador/motivo-rechazo";
+    }
+    
+    @PostMapping("/coordinador/guardar-motivo")
+    public String guardarMotivoRechazo(@RequestParam int id,
+                                       @RequestParam int tutorId,
+                                       @RequestParam String motivo) {
+        Sistema sistema = new Sistema();
+        sistema.actualizarEstado(id, "rechazado", motivo);
+        return "redirect:/coordinador/informes?tutorId=" + tutorId;
+    }
+    
+    @GetMapping("/coordinador/eliminar-informe")
+    public String eliminarInformeCoordinador(@RequestParam int id,
+                                             @RequestParam int tutorId,
+                                             HttpSession session) {
+        Usuario usuario = (Usuario) session.getAttribute("usuario");
+        if (usuario == null) {
+            return "redirect:/login";
+        }
+
+        // Verificar que el usuario es coordinador
+        if (!"coordinador".equals(usuario.getRol())) {
+            return "redirect:/coordinador/tutores";
+        }
+
+        Sistema sistema = new Sistema();
+        Informe informe = sistema.buscarInformePorId(id);
+
+        // Solo puede eliminar si está pendiente o rechazado
+        if (informe != null && ("pendiente".equals(informe.getEstado()) || "rechazado".equals(informe.getEstado()))) {
+            sistema.eliminarInforme(id);
+        }
+
+        return "redirect:/coordinador/informes?tutorId=" + tutorId;
+    }
 }

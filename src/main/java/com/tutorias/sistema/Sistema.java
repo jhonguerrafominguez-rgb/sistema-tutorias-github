@@ -32,9 +32,8 @@ public class Sistema {
         return bd.buscarInformePorId(idInforme);
     }
     
-    public void actualizarEstado(int id_informe, String nuevoEstado)
-    {
-        bd.actualizarEstado(id_informe, nuevoEstado);
+    public void actualizarEstado(int idInforme, String nuevoEstado, String motivoRechazo) {
+        bd.actualizarEstado(idInforme, nuevoEstado, motivoRechazo);
     }
     
     public Usuario buscarPorEmailYPassword(String email, String password) {

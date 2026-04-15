@@ -93,7 +93,7 @@ public class BaseDatos {
                 i.setEstado(rs.getString("estado"));
                 i.setArchivo(rs.getString("archivo"));
                 i.setUsuario_id(rs.getInt("usuario_id"));
-                
+                i.setMotivoRechazo(rs.getString("motivo_rechazo"));
                 lista.add(i);
             }
             
@@ -122,7 +122,7 @@ public class BaseDatos {
                 i.setEstado(rs.getString("estado"));
                 i.setArchivo(rs.getString("archivo"));
                 i.setUsuario_id(rs.getInt("usuario_id"));
-                
+                i.setMotivoRechazo(rs.getString("motivo_rechazo"));
                 lista.add(i);
             }
         } catch(SQLException e)
@@ -153,6 +153,7 @@ public class BaseDatos {
                 i.setEstado(rs.getString("estado"));
                 i.setArchivo(rs.getString("archivo"));
                 i.setUsuario_id(rs.getInt("usuario_id"));
+                i.setMotivoRechazo(rs.getString("motivo_rechazo"));
             }else
             {
             }
@@ -165,12 +166,13 @@ public class BaseDatos {
     }
     
     
-    public void actualizarEstado(int idInforme, String nuevoEstado) {
-        String sql = "UPDATE informes SET estado = ? WHERE id = ?";
+    public void actualizarEstado(int idInforme, String nuevoEstado, String motivoRechazo) {
+        String sql = "UPDATE informes SET estado = ?, motivo_rechazo = ? WHERE id = ?";
         try (Connection conexion = getConnection();
              PreparedStatement pstmt = conexion.prepareStatement(sql)) {
             pstmt.setString(1, nuevoEstado);
-            pstmt.setInt(2, idInforme);
+            pstmt.setString(2, motivoRechazo);
+            pstmt.setInt(3, idInforme);
             pstmt.executeUpdate();
             System.out.println("Estado actualizado a: " + nuevoEstado);
         } catch (SQLException e) {
@@ -289,6 +291,7 @@ public class BaseDatos {
                 i.setEstado(rs.getString("estado"));
                 i.setArchivo(rs.getString("archivo"));
                 i.setUsuario_id(rs.getInt("usuario_id"));
+                i.setMotivoRechazo(rs.getString("motivo_rechazo"));
                 lista.add(i);
             }
         } catch (SQLException e) {

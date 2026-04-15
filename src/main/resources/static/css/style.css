@@ -71,8 +71,20 @@ textarea {
     width: 5rem;
 }
 
-.rechazar {
+.eliminar {
     background-color: red;
+    color: black;
+    border: none;
+    border-radius: 0.3rem;
+    padding: 0.3rem 0.8rem;
+    cursor: pointer;
+    margin-right: 0.3rem;
+    margin-bottom: 0.3rem;
+    width: 5rem;
+}
+
+.rechazar {
+    background-color: orange;
     color: black;
     border: none;
     border-radius: 0.3rem;
@@ -87,12 +99,17 @@ textarea {
     background-color: darkgreen;
 }
 
+.eliminar:hover {
+    background-color: darkred;
+}
+
 .rechazar:hover {
     background-color: darkred;
 }
 
 .aprobar:disabled,
-.rechazar:disabled {
+.rechazar:disabled
+.eliminar:disabled{
     background-color: gray;
     cursor: not-allowed;
 }

@@ -12,6 +12,7 @@ public class Informe {
     private String estado;
     private String archivo;
     private int usuario_id;
+    private String motivoRechazo;
     
 
     public Informe() {
@@ -97,6 +98,13 @@ public class Informe {
     public void setNombre_tutor(String nombre_tutor) {
         this.nombre_tutor = nombre_tutor;
     }
-    
+
+    public String getMotivoRechazo() {
+        return motivoRechazo;
+    }
+
+    public void setMotivoRechazo(String motivoRechazo) {
+        this.motivoRechazo = motivoRechazo;
+    }
     
 }

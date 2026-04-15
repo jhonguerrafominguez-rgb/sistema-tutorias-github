@@ -32,17 +32,25 @@
                             <input type="hidden" name="id" th:value="${informe.id}">
                             <input type="hidden" name="estado" value="aprobado">
                             <input type="hidden" name="tutorId" th:value="${tutorId}">
-                            <button type="submit" class="aprobar">Aprobar</button>
+                            <button type="submit" class="aprobar" 
+                                    onclick="return confirm('¿Aprobar este informe permanentemente?')">Aprobar</button>
                         </form>
 
-                        <form th:if="${informe.estado == 'pendiente'}" action="/coordinador/cambiar-estado" method="post">
+                        <form th:if="${informe.estado == 'pendiente'}" action="/coordinador/motivo-rechazo" method="get">
                             <input type="hidden" name="id" th:value="${informe.id}">
-                            <input type="hidden" name="estado" value="rechazado">
                             <input type="hidden" name="tutorId" th:value="${tutorId}">
                             <button type="submit" class="rechazar">Rechazar</button>
                         </form>
                         
-                        <span th:unless="${informe.estado == 'pendiente'}" th:text="${informe.estado}"></span>
+                        <form th:if="${informe.estado == 'pendiente' or informe.estado == 'rechazado'}" 
+                              action="/coordinador/eliminar-informe" method="get">
+                            <input type="hidden" name="id" th:value="${informe.id}">
+                            <input type="hidden" name="tutorId" th:value="${tutorId}">
+                            <button type="submit" class="eliminar" 
+                                    onclick="return confirm('¿Eliminar este informe permanentemente?')">Eliminar</button>
+                        </form>
+                        
+                        
                     </td>
                 </tr>
             </tbody>

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Motivo de rechazo</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header>
+        <h1>Rechazar informe</h1>
+    </header>
+    <section>
+        <form action="/coordinador/guardar-motivo" method="post">
+            <input type="hidden" name="id" th:value="${id}">
+            <input type="hidden" name="tutorId" th:value="${tutorId}">
+            
+            <label for="motivo">Motivo del rechazo:</label><br>
+            <textarea id="motivo" name="motivo" rows="5" cols="40" required placeholder="Explique al tutor por qué se rechaza el informe..."></textarea>
+            <br><br>
+            
+            <button type="submit">Rechazar informe</button>
+            <button type="button" th:onclick="'window.location.href=\'/coordinador/informes?tutorId=' + ${tutorId} + '\''">Cancelar</button>
+        </form>
+    </section>
+    <footer>
+        <p>Sistema Tutorías - 2026</p>
+    </footer>
+</body>
+</html>
