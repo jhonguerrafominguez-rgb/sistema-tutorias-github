@@ -117,3 +117,7 @@ textarea {
 .error {
     color:red;
 }
+
+footer p {
+    display: inline-block;
+}

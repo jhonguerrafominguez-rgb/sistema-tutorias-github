@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Gestionar Tareas</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header>
+        <h1>Gestión de Tareas</h1>
+    </header>
+    <section>
+        <h2>Tareas publicadas</h2>
+        
+        <a href="/coordinador/tareas/nueva">+ Nueva tarea</a>
+        <br><br>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>Título</th>
+                    <th>Descripción</th>
+                    <th>Fecha límite</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="tarea : ${tareas}">
+                    <td th:text="${tarea.titulo}">Título</td>
+                    <td th:text="${tarea.descripcion}">Descripción</td>
+                    <td th:text="${tarea.fechaLimite}">Fecha límite</td>
+                    <td th:text="${tarea.activo ? 'Activa' : 'Inactiva'}">Estado</td>
+                    <td>
+                        <a th:href="'/coordinador/tareas/editar?id=' + ${tarea.id}">Editar</a>
+                        <a th:href="'/coordinador/tareas/eliminar?id=' + ${tarea.id}" 
+                           onclick="return confirm('¿Eliminar esta tarea?')">Eliminar</a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <br>
+        <a href="/coordinador/tutores">← Volver</a>
+        <br><br>
+        <button type="button" onclick="window.location.href='/logout'">Cerrar sesión</button>
+    </section>
+    <footer>
+        <p>Sistema Tutorías - 2026</p>
+    </footer>
+</body>
+</html>

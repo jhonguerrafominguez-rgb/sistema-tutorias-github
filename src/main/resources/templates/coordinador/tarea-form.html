@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title th:text="${tarea != null ? 'Editar Tarea' : 'Nueva Tarea'}">Tarea</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header>
+        <h1 th:text="${tarea != null ? 'Editar Tarea' : 'Nueva Tarea'}">Formulario</h1>
+    </header>
+    <section>
+        <form th:action="${tarea != null ? '/coordinador/tareas/actualizar' : '/coordinador/tareas/guardar'}" method="post">
+            <input type="hidden" name="id" th:value="${tarea != null ? tarea.id : null}">
+            
+            <label for="titulo">Título:</label>
+            <input type="text" id="titulo" name="titulo" th:value="${tarea != null ? tarea.titulo : ''}" required>
+            <br><br>
+            
+            <label for="descripcion">Descripción:</label><br>
+            <textarea id="descripcion" name="descripcion" rows="5" cols="40" required th:text="${tarea != null ? tarea.descripcion : ''}"></textarea>
+            <br><br>
+            
+            <label for="fechaLimite">Fecha límite:</label>
+            <input type="date" id="fechaLimite" name="fechaLimite" th:value="${tarea != null ? tarea.fechaLimite : ''}" required>
+            <br><br>
+            
+            <label for="activo">Activa:</label>
+            <input type="checkbox" id="activo" name="activo" th:checked="${tarea != null ? tarea.activo : true}">
+            <br><br>
+            
+            <button type="submit">Guardar</button>
+            <a href="/coordinador/tareas">Cancelar</a>
+        </form>
+    </section>
+    <footer>
+        <p>Sistema Tutorías - 2026</p>
+        
+    </footer>
+</body>
+</html>

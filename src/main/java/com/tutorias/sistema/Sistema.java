@@ -12,19 +12,9 @@ public class Sistema {
         bd.agregarInforme(informe);
     }
     
-    public void cambiarEstado(int idInforme, String nuevoEstado)
-    {
-        bd.cambiarEstado(idInforme, nuevoEstado);
-    }
-    
     public List<Informe> listarPorUsuario(int id_usuario)
     {
         return bd.listarPorUsuario(id_usuario);
-    }
-    
-    public List<Informe> listarPendientes()
-    {
-        return bd.listarPendientes();
     }
     
     public Informe buscarInformePorId(int idInforme)
@@ -51,8 +41,26 @@ public class Sistema {
     public List<Usuario> listarTutores() {
         return bd.listarTutores();
     }
+    
+    // ========== TAREAS ==========
 
-    public List<Informe> listarInformesPorTutor(int tutorId) {
-        return bd.listarInformesPorTutor(tutorId);
+    public void crearTarea(Tarea tarea) {
+        bd.crearTarea(tarea);
+    }
+
+    public List<Tarea> listarTareas() {
+        return bd.listarTareas();
+    }
+
+    public Tarea buscarTareaPorId(int id) {
+        return bd.buscarTareaPorId(id);
+    }
+
+    public void actualizarTarea(Tarea tarea) {
+        bd.actualizarTarea(tarea);
+    }
+
+    public void eliminarTarea(int id) {
+        bd.eliminarTarea(id);
     }
 }

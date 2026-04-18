@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mis Tareas</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header>
+        <h1>Tareas Pendientes</h1>
+    </header>
+    <section>
+        <h2>Tareas activas</h2>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>Título</th>
+                    <th>Descripción</th>
+                    <th>Fecha límite</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="tarea : ${tareas}">
+                    <td th:text="${tarea.titulo}">Título</td>
+                    <td th:text="${tarea.descripcion}">Descripción</td>
+                    <td th:text="${tarea.fechaLimite}">Fecha límite</td>
+                </tr>
+                <tr th:if="${tareas.isEmpty()}">
+                    <td colspan="3">No hay tareas activas</td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <br>
+        <a href="/tutor/dashboard">← Volver al dashboard</a>
+        <br><br>
+        <button type="button" onclick="window.location.href='/logout'">Cerrar sesión</button>
+    </section>
+    <footer>
+        <p>Sistema Tutorías - 2026</p>
+    </footer>
+</body>
+</html>

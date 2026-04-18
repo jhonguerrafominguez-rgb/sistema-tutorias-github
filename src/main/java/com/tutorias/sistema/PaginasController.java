@@ -12,6 +12,7 @@ import java.io.IOException;
 import jakarta.servlet.http.HttpSession;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -63,6 +64,10 @@ public class PaginasController {
         if (usuario == null) {
             return "redirect:/login";
         }
+        
+        if (!"tutor".equals(usuario.getRol()) ) {
+            return "redirect:/login";
+        }
 
         Sistema sistema = new Sistema();
         List<Informe> informes = sistema.listarPorUsuario(usuario.getId());
@@ -76,7 +81,7 @@ public class PaginasController {
         Usuario usuario = (Usuario) session.getAttribute("usuario");
         if (usuario == null) {
             return "redirect:/login";
-        }
+        }   
             return "tutor/subir-informe";
     }
     
@@ -97,7 +102,7 @@ public class PaginasController {
                 try {
                     Files.createDirectories(uploadPath);
                 } catch (IOException e) {
-                    e.printStackTrace();
+                    System.out.println("Error al crear el directorio en guardarInforme: " + e.getMessage());
                 }
             }
 
@@ -107,7 +112,7 @@ public class PaginasController {
             try {
                 archivo.transferTo(filePath.toFile());
             } catch (IOException e) {
-                e.printStackTrace();
+                System.out.println("Error al tranferir en guardarinforme: " + e.getMessage());
             }
 
             // Guardar solo el nombre del archivo en la BD
@@ -191,7 +196,7 @@ public class PaginasController {
                 try {
                     Files.deleteIfExists(rutaViejo);
                 } catch (IOException e) {
-                    e.printStackTrace();
+                    System.out.println("Error al eliminar informe en actualizarInfome: " + e.getMessage());
                 }
             }
 
@@ -203,7 +208,7 @@ public class PaginasController {
                 archivo.transferTo(rutaArchivo.toFile());
                 informe.setArchivo(nombreArchivo);
             } catch (IOException e) {
-                e.printStackTrace();
+                System.out.println("Error al tranferir ruta en actualizarInforme: " + e.getMessage());
             }
         }
 
@@ -230,6 +235,10 @@ public class PaginasController {
         if (usuario == null) {
             return "redirect:/login";
         }
+        
+        if (!"coordinador".equals(usuario.getRol())) {
+            return "redirect:/login";
+        }
 
         Sistema sistema = new Sistema();
         List<Usuario> tutores = sistema.listarTutores();
@@ -253,9 +262,13 @@ public class PaginasController {
         if (usuario == null) {
             return "redirect:/login";
         }
+        
+        if (!"coordinador".equals(usuario.getRol())) {
+            return "redirect:/login";
+        }
 
         Sistema sistema = new Sistema();
-        List<Informe> informes = sistema.listarInformesPorTutor(tutorId);
+        List<Informe> informes = sistema.listarPorUsuario(tutorId);
         model.addAttribute("informes", informes);
         model.addAttribute("tutorId", tutorId);
         return "coordinador/informes-por-tutor";
@@ -303,7 +316,22 @@ public class PaginasController {
     }
     
     @GetMapping("/coordinador/motivo-rechazo")
-    public String mostrarMotivoRechazo(@RequestParam int id, @RequestParam int tutorId, Model model) {
+    public String mostrarMotivoRechazo(
+            @RequestParam int id, 
+            @RequestParam int tutorId, 
+            Model model,
+            HttpSession session) {
+        
+        Usuario usuario = (Usuario) session.getAttribute("usuario");
+        
+        if (usuario == null) {
+            return "redirect:/login";
+        }
+        
+        if(!"coordinador".equalsIgnoreCase(usuario.getRol()))
+        {
+            return "redirect:/login";
+        }
         model.addAttribute("id", id);
         model.addAttribute("tutorId", tutorId);
         return "coordinador/motivo-rechazo";
@@ -312,8 +340,19 @@ public class PaginasController {
     @PostMapping("/coordinador/guardar-motivo")
     public String guardarMotivoRechazo(@RequestParam int id,
                                        @RequestParam int tutorId,
-                                       @RequestParam String motivo) {
+                                       @RequestParam String motivo,
+                                       HttpSession session) {
+        
+        Usuario usuario = (Usuario) session.getAttribute("usuario");
+        if (usuario == null) {
+            return "redirect:/login";
+        }
+        if (!"coordinador".equalsIgnoreCase(usuario.getRol())) {
+            return "redirect:/login";
+        }
+    
         Sistema sistema = new Sistema();
+        
         sistema.actualizarEstado(id, "rechazado", motivo);
         return "redirect:/coordinador/informes?tutorId=" + tutorId;
     }
@@ -329,7 +368,7 @@ public class PaginasController {
 
         // Verificar que el usuario es coordinador
         if (!"coordinador".equals(usuario.getRol())) {
-            return "redirect:/coordinador/tutores";
+            return "redirect:/login";
         }
 
         Sistema sistema = new Sistema();
@@ -341,5 +380,120 @@ public class PaginasController {
         }
 
         return "redirect:/coordinador/informes?tutorId=" + tutorId;
+    }
+    
+    // ========== TAREAS ==========
+
+    // Listar tareas (coordinador)
+    @GetMapping("/coordinador/tareas")
+    public String listarTareas(HttpSession session, Model model) {
+        Usuario usuario = (Usuario) session.getAttribute("usuario");
+        if (usuario == null || !"coordinador".equals(usuario.getRol())) {
+            return "redirect:/login";
+        }
+        Sistema sistema = new Sistema();
+        model.addAttribute("tareas", sistema.listarTareas());
+        return "coordinador/tareas";
+    }
+
+    // Formulario nueva tarea
+    @GetMapping("/coordinador/tareas/nueva")
+    public String nuevaTarea(HttpSession session, Model model) {
+        Usuario usuario = (Usuario) session.getAttribute("usuario");
+        if (usuario == null || !"coordinador".equals(usuario.getRol())) {
+            return "redirect:/login";
+        }
+        model.addAttribute("tarea", null);
+        return "coordinador/tarea-form";
+    }
+
+    // Guardar nueva tarea
+    @PostMapping("/coordinador/tareas/guardar")
+    public String guardarTarea(@RequestParam String titulo,
+                               @RequestParam String descripcion,
+                               @RequestParam String fechaLimite,
+                               @RequestParam(required = false) Boolean activo,
+                               HttpSession session) {
+        Usuario usuario = (Usuario) session.getAttribute("usuario");
+        if (usuario == null || !"coordinador".equals(usuario.getRol())) {
+            return "redirect:/login";
+        }
+
+        Tarea tarea = new Tarea();
+        tarea.setTitulo(titulo);
+        tarea.setDescripcion(descripcion);
+        tarea.setFechaLimite(LocalDate.parse(fechaLimite));
+        tarea.setActivo(activo != null ? activo : true);
+
+        Sistema sistema = new Sistema();
+        sistema.crearTarea(tarea);
+
+        return "redirect:/coordinador/tareas";
+    }
+
+    // Formulario editar tarea
+    @GetMapping("/coordinador/tareas/editar")
+    public String editarTarea(@RequestParam int id, HttpSession session, Model model) {
+        Usuario usuario = (Usuario) session.getAttribute("usuario");
+        if (usuario == null || !"coordinador".equals(usuario.getRol())) {
+            return "redirect:/login";
+        }
+        Sistema sistema = new Sistema();
+        Tarea tarea = sistema.buscarTareaPorId(id);
+        model.addAttribute("tarea", tarea);
+        return "coordinador/tarea-form";
+    }
+
+    // Actualizar tarea
+    @PostMapping("/coordinador/tareas/actualizar")
+    public String actualizarTarea(@RequestParam int id,
+                                  @RequestParam String titulo,
+                                  @RequestParam String descripcion,
+                                  @RequestParam String fechaLimite,
+                                  @RequestParam(required = false) Boolean activo,
+                                  HttpSession session) {
+        Usuario usuario = (Usuario) session.getAttribute("usuario");
+        if (usuario == null || !"coordinador".equals(usuario.getRol())) {
+            return "redirect:/login";
+        }
+
+        Tarea tarea = new Tarea();
+        tarea.setId(id);
+        tarea.setTitulo(titulo);
+        tarea.setDescripcion(descripcion);
+        tarea.setFechaLimite(LocalDate.parse(fechaLimite));
+        tarea.setActivo(activo != null ? activo : true);
+
+        Sistema sistema = new Sistema();
+        sistema.actualizarTarea(tarea);
+
+        return "redirect:/coordinador/tareas";
+    }
+
+    // Eliminar tarea
+    @GetMapping("/coordinador/tareas/eliminar")
+    public String eliminarTarea(@RequestParam int id, HttpSession session) {
+        Usuario usuario = (Usuario) session.getAttribute("usuario");
+        if (usuario == null || !"coordinador".equals(usuario.getRol())) {
+            return "redirect:/login";
+        }
+        Sistema sistema = new Sistema();
+        sistema.eliminarTarea(id);
+        return "redirect:/coordinador/tareas";
+    }
+
+    // Ver tareas activas (tutor)
+    @GetMapping("/tutor/tareas")
+    public String verTareasTutor(HttpSession session, Model model) {
+        Usuario usuario = (Usuario) session.getAttribute("usuario");
+        if (usuario == null) {
+            return "redirect:/login";
+        }
+        Sistema sistema = new Sistema();
+        List<Tarea> tareasActivas = sistema.listarTareas().stream()
+                .filter(Tarea::isActivo)
+                .collect(Collectors.toList());
+        model.addAttribute("tareas", tareasActivas);
+        return "tutor/tareas";
     }
 }

@@ -52,26 +52,7 @@ public class BaseDatos {
             }
         } catch(SQLException e)
         {
-            e.printStackTrace();
-        }
-    }
-    
-    public void cambiarEstado(int id, String nuevoEstado) {
-        // Código JDBC para UPDATE
-        String sqlCambiarEstado="update informes set estado=? where id=?";
-        try(Connection conexion=getConnection();
-                PreparedStatement pstmt=conexion.prepareStatement(sqlCambiarEstado))
-        {
-            pstmt.setString(1, nuevoEstado);
-            pstmt.setInt(2, id);
-            int filas=pstmt.executeUpdate();
-            if(filas>0)
-            {
-                System.out.println("Se cambio el estado correctamente a "+nuevoEstado);
-            }
-        } catch(SQLException e)
-        {
-            e.printStackTrace();
+            System.out.println("Error al agregar informe: " + e.getMessage());
         }
     }
     
@@ -99,41 +80,10 @@ public class BaseDatos {
             
         } catch(SQLException e)
         {
-            e.printStackTrace();
+            System.out.println("Error al listar informes por usuarios: " + e.getMessage());
         }
         return lista;
     }
-    
-    public List<Informe> listarPendientes()
-    {
-        List<Informe> lista=new ArrayList<>();
-        String sqlListarPendientes="select * from informes where estado='pendiente'";
-        try(Connection conexion = getConnection();
-                PreparedStatement pstmt = conexion.prepareStatement(sqlListarPendientes))
-        {
-            ResultSet rs=pstmt.executeQuery(sqlListarPendientes);
-            while(rs.next())
-            {
-                Informe i=new Informe();
-                
-                i.setId(rs.getInt("id"));
-                i.setTitulo(rs.getString("titulo"));
-                i.setFecha(rs.getDate("fecha").toLocalDate());
-                i.setEstado(rs.getString("estado"));
-                i.setArchivo(rs.getString("archivo"));
-                i.setUsuario_id(rs.getInt("usuario_id"));
-                i.setMotivoRechazo(rs.getString("motivo_rechazo"));
-                lista.add(i);
-            }
-        } catch(SQLException e)
-        {
-            e.printStackTrace();
-        }
-        
-        return lista;
-        
-    }
-    
     
     public Informe buscarInformePorId(int idInforme)
     {
@@ -159,7 +109,7 @@ public class BaseDatos {
             }
         } catch(SQLException e)
         {
-            e.printStackTrace();
+            System.out.println("Error al buscar informe por id: " + e.getMessage());
         }
         
         return i;
@@ -176,7 +126,7 @@ public class BaseDatos {
             pstmt.executeUpdate();
             System.out.println("Estado actualizado a: " + nuevoEstado);
         } catch (SQLException e) {
-            e.printStackTrace();
+            System.out.println("Error al actualizar estado: " + e.getMessage());
         }
     }
     
@@ -197,7 +147,7 @@ public class BaseDatos {
                 return u;
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            System.out.println("Error al actualizar estado: " + e.getMessage());
         }
         return null;
     }
@@ -213,7 +163,7 @@ public class BaseDatos {
             pstmt.executeUpdate();
             System.out.println("Informe actualizado");
         } catch (SQLException e) {
-            e.printStackTrace();
+            System.out.println("Error al actualizar informe: " + e.getMessage());
         }
     }
     
@@ -252,7 +202,7 @@ public class BaseDatos {
 
             System.out.println("Informe eliminado con ID: " + id);
         } catch (SQLException e) {
-            e.printStackTrace();
+            System.out.println("Error al eliminar informe: " + e.getMessage());
         }
     }
     
@@ -271,32 +221,93 @@ public class BaseDatos {
                 tutores.add(u);
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            System.out.println("Error al listar tutores: " + e.getMessage());
         }
         return tutores;
     }
     
-    public List<Informe> listarInformesPorTutor(int tutorId) {
-        List<Informe> lista = new ArrayList<>();
-        String sql = "SELECT * FROM informes WHERE usuario_id = ?";
+    public void crearTarea(Tarea tarea) {
+        String sql = "INSERT INTO tareas (titulo, descripcion, fecha_limite, activo) VALUES (?, ?, ?, ?)";
         try (Connection conexion = getConnection();
              PreparedStatement pstmt = conexion.prepareStatement(sql)) {
-            pstmt.setInt(1, tutorId);
-            ResultSet rs = pstmt.executeQuery();
+            pstmt.setString(1, tarea.getTitulo());
+            pstmt.setString(2, tarea.getDescripcion());
+            pstmt.setDate(3, java.sql.Date.valueOf(tarea.getFechaLimite()));
+            pstmt.setBoolean(4, tarea.isActivo());
+            pstmt.executeUpdate();
+            System.out.println("Tarea creada correctamente");
+        } catch (SQLException e) {
+            System.out.println("Error al crear tarea: " + e.getMessage());
+        }
+    }
+    
+    public List<Tarea> listarTareas() {
+        List<Tarea> tareas = new ArrayList<>();
+        String sql = "SELECT * FROM tareas ORDER BY fecha_limite ASC";
+        try (Connection conexion = getConnection();
+             PreparedStatement pstmt = conexion.prepareStatement(sql);
+             ResultSet rs = pstmt.executeQuery()) {
             while (rs.next()) {
-                Informe i = new Informe();
-                i.setId(rs.getInt("id"));
-                i.setTitulo(rs.getString("titulo"));
-                i.setFecha(rs.getDate("fecha").toLocalDate());
-                i.setEstado(rs.getString("estado"));
-                i.setArchivo(rs.getString("archivo"));
-                i.setUsuario_id(rs.getInt("usuario_id"));
-                i.setMotivoRechazo(rs.getString("motivo_rechazo"));
-                lista.add(i);
+                Tarea t = new Tarea();
+                t.setId(rs.getInt("id"));
+                t.setTitulo(rs.getString("titulo"));
+                t.setDescripcion(rs.getString("descripcion"));
+                t.setFechaLimite(rs.getDate("fecha_limite").toLocalDate());
+                t.setActivo(rs.getBoolean("activo"));
+                tareas.add(t);
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            System.out.println("Error al listar tarea: " + e.getMessage());
         }
-        return lista;
+        return tareas;
+    }
+    
+    public Tarea buscarTareaPorId(int id) {
+        String sql = "SELECT * FROM tareas WHERE id = ?";
+        try (Connection conexion = getConnection();
+             PreparedStatement pstmt = conexion.prepareStatement(sql)) {
+            pstmt.setInt(1, id);
+            ResultSet rs = pstmt.executeQuery();
+            if (rs.next()) {
+                Tarea t = new Tarea();
+                t.setId(rs.getInt("id"));
+                t.setTitulo(rs.getString("titulo"));
+                t.setDescripcion(rs.getString("descripcion"));
+                t.setFechaLimite(rs.getDate("fecha_limite").toLocalDate());
+                t.setActivo(rs.getBoolean("activo"));
+                return t;
+            }
+        } catch (SQLException e) {
+            System.out.println("Error al buscar tarea por id: " + e.getMessage());
+        }
+        return null;
+    }
+    
+    public void actualizarTarea(Tarea tarea) {
+        String sql = "UPDATE tareas SET titulo = ?, descripcion = ?, fecha_limite = ?, activo = ? WHERE id = ?";
+        try (Connection conexion = getConnection();
+             PreparedStatement pstmt = conexion.prepareStatement(sql)) {
+            pstmt.setString(1, tarea.getTitulo());
+            pstmt.setString(2, tarea.getDescripcion());
+            pstmt.setDate(3, java.sql.Date.valueOf(tarea.getFechaLimite()));
+            pstmt.setBoolean(4, tarea.isActivo());
+            pstmt.setInt(5, tarea.getId());
+            pstmt.executeUpdate();
+            System.out.println("Tarea actualizada");
+        } catch (SQLException e) {
+            System.out.println("Error al actualizar tarea: " + e.getMessage());
+        }
+    }
+
+    public void eliminarTarea(int id) {
+        String sql = "DELETE FROM tareas WHERE id = ?";
+        try (Connection conexion = getConnection();
+             PreparedStatement pstmt = conexion.prepareStatement(sql)) {
+            pstmt.setInt(1, id);
+            pstmt.executeUpdate();
+            System.out.println("Tarea eliminada");
+        } catch (SQLException e) {
+            System.out.println("Error al eliminar tarea: " + e.getMessage());
+        }
     }
 }
