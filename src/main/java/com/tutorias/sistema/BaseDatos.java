@@ -152,6 +152,7 @@ public class BaseDatos {
         return null;
     }
     
+    
     public void actualizarInforme(Informe informe) {
         String sql = "UPDATE informes SET titulo = ?, archivo = ?, estado = ? WHERE id = ?";
         try (Connection conexion = getConnection();
@@ -308,6 +309,79 @@ public class BaseDatos {
             System.out.println("Tarea eliminada");
         } catch (SQLException e) {
             System.out.println("Error al eliminar tarea: " + e.getMessage());
+        }
+    }
+    
+    // ========== FORMATOS ==========
+
+    public void agregarFormato(Formato formato) {
+        String sql = "INSERT INTO formatos (nombre, descripcion, archivo, fecha_subida) VALUES (?, ?, ?, ?)";
+        try (Connection conexion = getConnection();
+             PreparedStatement pstmt = conexion.prepareStatement(sql)) {
+            pstmt.setString(1, formato.getNombre());
+            pstmt.setString(2, formato.getDescripcion());
+            pstmt.setString(3, formato.getArchivo());
+            pstmt.setDate(4, java.sql.Date.valueOf(formato.getFechaSubida()));
+            pstmt.executeUpdate();
+            System.out.println("Formato agregado correctamente");
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public List<Formato> listarFormatos() {
+        List<Formato> formatos = new ArrayList<>();
+        String sql = "SELECT * FROM formatos ORDER BY fecha_subida DESC";
+        try (Connection conexion = getConnection();
+             PreparedStatement pstmt = conexion.prepareStatement(sql);
+             ResultSet rs = pstmt.executeQuery()) {
+            while (rs.next()) {
+                Formato f = new Formato();
+                f.setId(rs.getInt("id"));
+                f.setNombre(rs.getString("nombre"));
+                f.setDescripcion(rs.getString("descripcion"));
+                f.setArchivo(rs.getString("archivo"));
+                f.setFechaSubida(rs.getDate("fecha_subida").toLocalDate());
+                formatos.add(f);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return formatos;
+    }
+
+    public void eliminarFormato(int id) {
+        // Primero obtener nombre del archivo para borrarlo físicamente
+        String sqlSelect = "SELECT archivo FROM formatos WHERE id = ?";
+        String sqlDelete = "DELETE FROM formatos WHERE id = ?";
+
+        try (Connection conexion = getConnection()) {
+            String archivo = null;
+            try (PreparedStatement pstmt = conexion.prepareStatement(sqlSelect)) {
+                pstmt.setInt(1, id);
+                ResultSet rs = pstmt.executeQuery();
+                if (rs.next()) {
+                    archivo = rs.getString("archivo");
+                }
+            }
+
+            try (PreparedStatement pstmt = conexion.prepareStatement(sqlDelete)) {
+                pstmt.setInt(1, id);
+                pstmt.executeUpdate();
+            }
+
+            // Borrar archivo físico si existe
+            if (archivo != null && !archivo.isEmpty()) {
+                Path rutaArchivo = Paths.get(System.getProperty("user.dir") + "/uploads/formatos/").resolve(archivo);
+                try {
+                    Files.deleteIfExists(rutaArchivo);
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+            }
+            System.out.println("Formato eliminado");
+        } catch (SQLException e) {
+            e.printStackTrace();
         }
     }
 }

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Gestionar Formatos</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header>
+        <h1>Gestión de Formatos</h1>
+    </header>
+    <section>
+        <h2>Formatos disponibles para tutores</h2>
+        
+        <a href="/coordinador/formatos/nuevo" class="btn">+ Subir nuevo formato</a>
+        <br><br>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Descripción</th>
+                    <th>Fecha subida</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="formato : ${formatos}">
+                    <td th:text="${formato.nombre}">Nombre</td>
+                    <td th:text="${formato.descripcion}">Descripción</td>
+                    <td th:text="${formato.fechaSubida}">Fecha</td>
+                    <td>
+                        <a th:href="'/uploads/formatos/' + ${formato.archivo}" target="_blank">Ver</a>
+                        <a th:href="'/coordinador/formatos/eliminar?id=' + ${formato.id}" 
+                           onclick="return confirm('¿Eliminar este formato?')">Eliminar</a>
+                    </td>
+                </tr>
+                <tr th:if="${formatos.isEmpty()}">
+                    <td colspan="4">No hay formatos subidos</td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <br>
+        <a href="/coordinador/tutores">← Volver</a>
+        <br><br>
+    </section>
+    <footer>
+        <p>Sistema Tutorías - 2026</p>
+    </footer>
+</body>
+</html>

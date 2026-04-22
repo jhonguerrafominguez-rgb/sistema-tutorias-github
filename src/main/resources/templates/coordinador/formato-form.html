@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Subir Formato</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header>
+        <h1>Subir nuevo formato</h1>
+    </header>
+    <section>
+        <form action="/coordinador/formatos/guardar" method="post" enctype="multipart/form-data">
+            <label for="nombre">Nombre del formato:</label>
+            <input type="text" id="nombre" name="nombre" required>
+            <br><br>
+            
+            <label for="descripcion">Descripción:</label><br>
+            <textarea id="descripcion" name="descripcion" rows="5" cols="40" required placeholder="¿Para qué sirve este formato?"></textarea>
+            <br><br>
+            
+            <label for="archivo">Archivo (PDF, Excel, Word, etc.):</label>
+            <input type="file" id="archivo" name="archivo" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.png" required>
+            <br><br>
+            
+            <button type="submit">Subir formato</button>
+            <a href="/coordinador/formatos">Cancelar</a>
+        </form>
+    </section>
+    <footer>
+        <p>Sistema Tutorías - 2026</p>
+    </footer>
+</body>
+</html>

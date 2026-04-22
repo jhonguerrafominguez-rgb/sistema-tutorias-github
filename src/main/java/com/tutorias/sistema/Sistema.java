@@ -63,4 +63,18 @@ public class Sistema {
     public void eliminarTarea(int id) {
         bd.eliminarTarea(id);
     }
+    
+    // ========== FORMATOS ==========
+
+    public void agregarFormato(Formato formato) {
+        bd.agregarFormato(formato);
+    }
+
+    public List<Formato> listarFormatos() {
+        return bd.listarFormatos();
+    }
+
+    public void eliminarFormato(int id) {
+        bd.eliminarFormato(id);
+    }
 }

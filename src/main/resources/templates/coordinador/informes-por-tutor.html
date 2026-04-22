@@ -42,7 +42,7 @@
                             <button type="submit" class="rechazar">Rechazar</button>
                         </form>
                         
-                        <form th:if="${informe.estado == 'pendiente' or informe.estado == 'rechazado'}" 
+                        <form th:if="${informe.estado == 'rechazado'}" 
                               action="/coordinador/eliminar-informe" method="get">
                             <input type="hidden" name="id" th:value="${informe.id}">
                             <input type="hidden" name="tutorId" th:value="${tutorId}">

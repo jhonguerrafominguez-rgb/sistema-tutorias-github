@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Formatos Disponibles</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header>
+        <h1>Formatos para informes</h1>
+    </header>
+    <section>
+        <h2>Formatos disponibles</h2>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Descripción</th>
+                    <th>Fecha subida</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="formato : ${formatos}">
+                    <td th:text="${formato.nombre}">Nombre</td>
+                    <td th:text="${formato.descripcion}">Descripción</td>
+                    <td th:text="${formato.fechaSubida}">Fecha</td>
+                    <td>
+                        <a th:href="'/uploads/formatos/' + ${formato.archivo}" target="_blank">Descargar</a>
+                    </td>
+                </tr>
+                <tr th:if="${formatos.isEmpty()}">
+                    <td colspan="4">No hay formatos disponibles</td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <br>
+        <a href="/tutor/dashboard">← Volver al dashboard</a>
+    </section>
+    <footer>
+        <p>Sistema Tutorías - 2026</p>
+    </footer>
+</body>
+</html>

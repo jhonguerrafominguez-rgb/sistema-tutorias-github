@@ -302,10 +302,12 @@ public class PaginasController {
                         tipoArchivo = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
                     }
                 }
+                
+                String nombreOriginal = recurso.getFilename().replaceFirst("^\\d+_", "");
 
                 return ResponseEntity.ok()
                         .header(HttpHeaders.CONTENT_TYPE, tipoArchivo)
-                        .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + recurso.getFilename() + "\"")
+                        .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + nombreOriginal + "\"")
                         .body(recurso);
             } else {
                 return ResponseEntity.notFound().build();
@@ -495,5 +497,130 @@ public class PaginasController {
                 .collect(Collectors.toList());
         model.addAttribute("tareas", tareasActivas);
         return "tutor/tareas";
+    }
+    
+    // ========== FORMATOS ==========
+
+// Coordinador: listar formatos
+@GetMapping("/coordinador/formatos")
+public String listarFormatos(HttpSession session, Model model) {
+    Usuario usuario = (Usuario) session.getAttribute("usuario");
+    if (usuario == null || !"coordinador".equals(usuario.getRol())) {
+        return "redirect:/login";
+    }
+    Sistema sistema = new Sistema();
+    model.addAttribute("formatos", sistema.listarFormatos());
+    return "coordinador/formatos";
+}
+
+// Coordinador: mostrar formulario nuevo formato
+@GetMapping("/coordinador/formatos/nuevo")
+public String nuevoFormato(HttpSession session) {
+    Usuario usuario = (Usuario) session.getAttribute("usuario");
+    if (usuario == null || !"coordinador".equals(usuario.getRol())) {
+        return "redirect:/login";
+    }
+    return "coordinador/formato-form";
+}
+
+    // Coordinador: guardar nuevo formato
+    @PostMapping("/coordinador/formatos/guardar")
+    public String guardarFormato(@RequestParam String nombre,
+                                 @RequestParam String descripcion,
+                                 @RequestParam("archivo") MultipartFile archivo,
+                                 HttpSession session) {
+        Usuario usuario = (Usuario) session.getAttribute("usuario");
+        if (usuario == null || !"coordinador".equals(usuario.getRol())) {
+            return "redirect:/login";
+        }
+
+        // Crear carpeta formatos si no existe
+        String uploadDir = System.getProperty("user.dir") + "/uploads/formatos/";
+        Path uploadPath = Paths.get(uploadDir);
+        if (!Files.exists(uploadPath)) {
+            try {
+                Files.createDirectories(uploadPath);
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+
+        // Guardar archivo
+        String nombreArchivo = System.currentTimeMillis() + "_" + archivo.getOriginalFilename();
+        Path filePath = uploadPath.resolve(nombreArchivo);
+        try {
+            archivo.transferTo(filePath.toFile());
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+        // Guardar en BD
+        Formato formato = new Formato();
+        formato.setNombre(nombre);
+        formato.setDescripcion(descripcion);
+        formato.setArchivo(nombreArchivo);
+        formato.setFechaSubida(LocalDate.now());
+
+        Sistema sistema = new Sistema();
+        sistema.agregarFormato(formato);
+
+        return "redirect:/coordinador/formatos";
+    }
+
+    // Coordinador: eliminar formato
+    @GetMapping("/coordinador/formatos/eliminar")
+    public String eliminarFormato(@RequestParam int id, HttpSession session) {
+        Usuario usuario = (Usuario) session.getAttribute("usuario");
+        if (usuario == null || !"coordinador".equals(usuario.getRol())) {
+            return "redirect:/login";
+        }
+        Sistema sistema = new Sistema();
+        sistema.eliminarFormato(id);
+        return "redirect:/coordinador/formatos";
+    }
+
+    // Tutor: ver formatos
+    @GetMapping("/tutor/formatos")
+    public String verFormatosTutor(HttpSession session, Model model) {
+        Usuario usuario = (Usuario) session.getAttribute("usuario");
+        if (usuario == null) {
+            return "redirect:/login";
+        }
+        Sistema sistema = new Sistema();
+        model.addAttribute("formatos", sistema.listarFormatos());
+        return "tutor/formatos";
+    }
+    
+    @GetMapping("/uploads/formatos/{nombreArchivo}")
+    public ResponseEntity<Resource> servirFormato(@PathVariable String nombreArchivo) {
+        try {
+            Path rutaArchivo = Paths.get(System.getProperty("user.dir") + "/uploads/formatos/").resolve(nombreArchivo);
+            Resource recurso = new UrlResource(rutaArchivo.toUri());
+
+            if (recurso.exists() || recurso.isReadable()) {
+                String contentType = "application/octet-stream";
+                String nombre = recurso.getFilename();
+                if (nombre != null) {
+                    if (nombre.endsWith(".pdf")) contentType = "application/pdf";
+                    else if (nombre.endsWith(".jpg") || nombre.endsWith(".jpeg")) contentType = "image/jpeg";
+                    else if (nombre.endsWith(".png")) contentType = "image/png";
+                    else if (nombre.endsWith(".doc")) contentType = "application/msword";
+                    else if (nombre.endsWith(".docx")) contentType = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+                    else if (nombre.endsWith(".xls")) contentType = "application/vnd.ms-excel";
+                    else if (nombre.endsWith(".xlsx")) contentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+                }
+                
+                String nombreOriginal = recurso.getFilename().replaceFirst("^\\d+_", "");
+
+                return ResponseEntity.ok()
+                        .header(HttpHeaders.CONTENT_TYPE, contentType)
+                        .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + nombreOriginal + "\"")
+                        .body(recurso);
+            } else {
+                return ResponseEntity.notFound().build();
+            }
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().build();
+        }
     }
 }
