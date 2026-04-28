@@ -53,6 +53,9 @@
                         
                     </td>
                 </tr>
+                <tr th:if="${informes.isEmpty()}">
+                    <td colspan="5">No hay informes subidos</td>
+                </tr>
             </tbody>
         </table>
         

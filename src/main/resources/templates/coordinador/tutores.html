@@ -26,6 +26,9 @@
                         <a th:href="'/coordinador/informes?tutorId=' + ${tutor.id}">Ver informes</a>
                     </td>
                 </tr>
+                <tr th:if="${tutores.isEmpty()}">
+                    <td colspan="3">No hay tutores registrados en la base de datos</td>
+                </tr>
             </tbody>
         </table>
         <a href="/coordinador/formatos">Gestionar formatos</a>

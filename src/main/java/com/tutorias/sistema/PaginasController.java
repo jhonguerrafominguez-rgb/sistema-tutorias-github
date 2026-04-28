@@ -425,7 +425,7 @@ public class PaginasController {
         tarea.setTitulo(titulo);
         tarea.setDescripcion(descripcion);
         tarea.setFechaLimite(LocalDate.parse(fechaLimite));
-        tarea.setActivo(activo != null ? activo : true);
+        tarea.setActivo(activo != null && activo);
 
         Sistema sistema = new Sistema();
         sistema.crearTarea(tarea);
@@ -464,8 +464,7 @@ public class PaginasController {
         tarea.setTitulo(titulo);
         tarea.setDescripcion(descripcion);
         tarea.setFechaLimite(LocalDate.parse(fechaLimite));
-        tarea.setActivo(activo != null ? activo : true);
-
+        tarea.setActivo(activo != null && activo);
         Sistema sistema = new Sistema();
         sistema.actualizarTarea(tarea);
 

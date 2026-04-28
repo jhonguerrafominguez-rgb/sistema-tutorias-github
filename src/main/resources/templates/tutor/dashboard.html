@@ -40,8 +40,12 @@
                     </td>
                     <td th:text="${informe.estado == 'rechazado' ? informe.motivoRechazo : '-'}">Motivo</td>
                 </tr>
+                <tr th:if="${informes.isEmpty()}">
+                    <td colspan="6">No has subido informes</td>
+                </tr>
             </tbody>
         </table>
+        <br>
         <button type="button" onclick="window.location.href='subir-informe'">Subir nuevo informe</button>
         <button type="button" onclick="window.location.href='/tutor/tareas'">Ver tareas</button>
         <button type="button" onclick="window.location.href='/tutor/formatos'">Ver formatos</button>

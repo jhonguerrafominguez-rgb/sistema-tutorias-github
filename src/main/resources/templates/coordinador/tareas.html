@@ -36,6 +36,9 @@
                            onclick="return confirm('¿Eliminar esta tarea?')">Eliminar</a>
                     </td>
                 </tr>
+                <tr th:if="${tareas.isEmpty()}">
+                    <td colspan="5">No hay tareas subidas</td>
+                </tr>
             </tbody>
         </table>
         
