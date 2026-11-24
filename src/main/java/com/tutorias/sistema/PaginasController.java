@@ -13,12 +13,14 @@ import jakarta.servlet.http.HttpSession;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 public class PaginasController {
@@ -47,25 +49,29 @@ public class PaginasController {
         // Guardar usuario en sesión
         session.setAttribute("usuario", usuario);
         // Redirigir según el rol
-        if(usuario.getRol().equalsIgnoreCase("tutor"))
+        if("tutor".equalsIgnoreCase(usuario.getRol()))
         {
             return "redirect:/tutor/dashboard";
-        }else if (usuario.getRol().equalsIgnoreCase("coordinador")) {
+        }else if ("coordinador".equalsIgnoreCase(usuario.getRol())) {
             return "redirect:/coordinador/tutores";
         }
-        return "redirect:/login?error";
+        return "login";
+    }
+    
+    // Recordar en el commin que se aplico a todos los metodos para validar el rol del usuario 1/11/2026
+    //nuevo metodo de validacion de usuario para no repetir constantemente los dos if en cada controlador
+    private boolean estaLogueadoComo(Usuario usuario, String rolRequerido)
+    {
+        return usuario!=null && rolRequerido.equalsIgnoreCase(usuario.getRol());
     }
     
     @GetMapping("/tutor/dashboard")
-    public String tutorDashboard(HttpSession session, Model model) 
+    public String tutorDashboard(HttpSession session, Model model)
     {
         Usuario usuario = (Usuario) session.getAttribute("usuario");
-
-        if (usuario == null) {
-            return "redirect:/login";
-        }
         
-        if (!"tutor".equals(usuario.getRol()) ) {
+        if(!estaLogueadoComo(usuario, "tutor"))
+        {
             return "redirect:/login";
         }
 
@@ -79,9 +85,10 @@ public class PaginasController {
     @GetMapping("/tutor/subir-informe")
     public String subirInforme(HttpSession session) {
         Usuario usuario = (Usuario) session.getAttribute("usuario");
-        if (usuario == null) {
+        if(!estaLogueadoComo(usuario, "tutor"))
+        {
             return "redirect:/login";
-        }   
+        }
             return "tutor/subir-informe";
     }
     
@@ -91,28 +98,31 @@ public class PaginasController {
                                  HttpSession session) 
     {
         Usuario usuario = (Usuario) session.getAttribute("usuario");
-            if (usuario == null) {
+            if(!estaLogueadoComo(usuario, "tutor"))
+            {
                 return "redirect:/login";
             }
-
             // Crear carpeta uploads si no existe
-            String uploadDir = System.getProperty("user.dir") + "/uploads/";
-            Path uploadPath = Paths.get(uploadDir);
+            Path uploadPath = Paths.get(System.getProperty("user.dir"), "uploads");
             if (!Files.exists(uploadPath)) {
                 try {
                     Files.createDirectories(uploadPath);
                 } catch (IOException e) {
                     System.out.println("Error al crear el directorio en guardarInforme: " + e.getMessage());
+                    // Detenemos todo y lo enviamos al dashboard con un aviso
+                    return "redirect:/tutor/dashboard?error=carpeta"; 
                 }
             }
 
             // Generar nombre único para el archivo
-            String nombreArchivo = System.currentTimeMillis() + "_" + archivo.getOriginalFilename();
+            String nombreArchivo = System.currentTimeMillis() + "_" + 
+                    Paths.get(archivo.getOriginalFilename()).getFileName().toString();
             Path filePath = uploadPath.resolve(nombreArchivo);
             try {
                 archivo.transferTo(filePath.toFile());
             } catch (IOException e) {
-                System.out.println("Error al tranferir en guardarinforme: " + e.getMessage());
+                System.out.println("Error al guardar el archivo en guardarinforme: " + e.getMessage());
+                return "redirect:/tutor/dashboard?error=archivo"; 
             }
 
             // Guardar solo el nombre del archivo en la BD
@@ -132,7 +142,10 @@ public class PaginasController {
     @GetMapping("/tutor/eliminar-informe")
     public String eliminarInforme(@RequestParam int id, HttpSession session) {
         Usuario usuario = (Usuario) session.getAttribute("usuario");
-        if (usuario == null) return "redirect:/login";
+        if(!estaLogueadoComo(usuario, "tutor"))
+        {
+            return "redirect:/login";
+        }
 
         Sistema sistema = new Sistema();
         Informe informe = sistema.buscarInformePorId(id);
@@ -155,7 +168,10 @@ public class PaginasController {
     @GetMapping("/tutor/editar-informe")
     public String editarInforme(@RequestParam int id, HttpSession session, Model model) {
         Usuario usuario = (Usuario) session.getAttribute("usuario");
-        if (usuario == null) return "redirect:/login";
+        if(!estaLogueadoComo(usuario, "tutor"))
+        {
+            return "redirect:/login";
+        }
 
         Sistema sistema = new Sistema();
         Informe informe = sistema.buscarInformePorId(id);
@@ -175,7 +191,10 @@ public class PaginasController {
                                     @RequestParam(value = "archivo", required = false) MultipartFile archivo,
                                     HttpSession session) {
         Usuario usuario = (Usuario) session.getAttribute("usuario");
-        if (usuario == null) return "redirect:/login";
+        if(!estaLogueadoComo(usuario, "tutor"))
+        {
+            return "redirect:/login";
+        }
 
         Sistema sistema = new Sistema();
         Informe informe = sistema.buscarInformePorId(id);
@@ -192,23 +211,24 @@ public class PaginasController {
             // Borrar archivo anterior si existe
             String archivoViejo = informe.getArchivo();
             if (archivoViejo != null && !archivoViejo.isEmpty()) {
-                Path rutaViejo = Paths.get(System.getProperty("user.dir") + "/uploads/").resolve(archivoViejo);
+                Path rutaViejo = Paths.get(System.getProperty("user.dir"),"uploads",archivoViejo);
                 try {
                     Files.deleteIfExists(rutaViejo);
                 } catch (IOException e) {
-                    System.out.println("Error al eliminar informe en actualizarInfome: " + e.getMessage());
+                    System.out.println("Error al eliminar informe en actualizarInforme: " + e.getMessage());
                 }
             }
 
             // Guardar nuevo archivo
-            String rutaSubidas = System.getProperty("user.dir") + "/uploads/";
-            String nombreArchivo = System.currentTimeMillis() + "_" + archivo.getOriginalFilename();
-            Path rutaArchivo = Paths.get(rutaSubidas).resolve(nombreArchivo);
+            String nombreArchivo = System.currentTimeMillis() + "_" + 
+                    Paths.get(archivo.getOriginalFilename()).getFileName().toString();
+            Path rutaArchivo = Paths.get(System.getProperty("user.dir"), "uploads", nombreArchivo);
             try {
-                archivo.transferTo(rutaArchivo.toFile());
+                archivo.transferTo(rutaArchivo);
                 informe.setArchivo(nombreArchivo);
             } catch (IOException e) {
                 System.out.println("Error al tranferir ruta en actualizarInforme: " + e.getMessage());
+                return "redirect:/tutor/dashboard";
             }
         }
 
@@ -232,11 +252,8 @@ public class PaginasController {
     @GetMapping("/coordinador/tutores")
     public String listarTutores(HttpSession session, Model model) {
         Usuario usuario = (Usuario) session.getAttribute("usuario");
-        if (usuario == null) {
-            return "redirect:/login";
-        }
-        
-        if (!"coordinador".equals(usuario.getRol())) {
+        if(!estaLogueadoComo(usuario, "coordinador"))
+        {
             return "redirect:/login";
         }
 
@@ -259,11 +276,8 @@ public class PaginasController {
     @GetMapping("/coordinador/informes")
     public String verInformesTutor(@RequestParam int tutorId, HttpSession session, Model model) {
         Usuario usuario = (Usuario) session.getAttribute("usuario");
-        if (usuario == null) {
-            return "redirect:/login";
-        }
-        
-        if (!"coordinador".equals(usuario.getRol())) {
+        if(!estaLogueadoComo(usuario, "coordinador"))
+        {
             return "redirect:/login";
         }
 
@@ -275,10 +289,16 @@ public class PaginasController {
     }
     
     @GetMapping("/uploads/{nombreArchivo}")
-    public ResponseEntity<Resource> servirArchivo(@PathVariable String nombreArchivo) 
+    public ResponseEntity<Resource> servirArchivo(@PathVariable String nombreArchivo,
+            HttpSession session) 
     {
         try {
-            Path rutaArchivo = Paths.get(System.getProperty("user.dir") + "/uploads/").resolve(nombreArchivo);
+            
+            Usuario usuario = (Usuario) session.getAttribute("usuario");
+            if (usuario == null) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+            }
+            Path rutaArchivo = Paths.get(System.getProperty("user.dir"), "uploads", nombreArchivo);
             Resource recurso = new UrlResource(rutaArchivo.toUri());
 
             if (recurso.exists() || recurso.isReadable()) {
@@ -326,14 +346,11 @@ public class PaginasController {
         
         Usuario usuario = (Usuario) session.getAttribute("usuario");
         
-        if (usuario == null) {
-            return "redirect:/login";
-        }
-        
-        if(!"coordinador".equalsIgnoreCase(usuario.getRol()))
+        if(!estaLogueadoComo(usuario, "coordinador"))
         {
             return "redirect:/login";
         }
+        
         model.addAttribute("id", id);
         model.addAttribute("tutorId", tutorId);
         return "coordinador/motivo-rechazo";
@@ -346,10 +363,8 @@ public class PaginasController {
                                        HttpSession session) {
         
         Usuario usuario = (Usuario) session.getAttribute("usuario");
-        if (usuario == null) {
-            return "redirect:/login";
-        }
-        if (!"coordinador".equalsIgnoreCase(usuario.getRol())) {
+        if(!estaLogueadoComo(usuario, "coordinador"))
+        {
             return "redirect:/login";
         }
     
@@ -364,12 +379,8 @@ public class PaginasController {
                                              @RequestParam int tutorId,
                                              HttpSession session) {
         Usuario usuario = (Usuario) session.getAttribute("usuario");
-        if (usuario == null) {
-            return "redirect:/login";
-        }
-
-        // Verificar que el usuario es coordinador
-        if (!"coordinador".equals(usuario.getRol())) {
+        if(!estaLogueadoComo(usuario, "coordinador"))
+        {
             return "redirect:/login";
         }
 
@@ -390,7 +401,8 @@ public class PaginasController {
     @GetMapping("/coordinador/tareas")
     public String listarTareas(HttpSession session, Model model) {
         Usuario usuario = (Usuario) session.getAttribute("usuario");
-        if (usuario == null || !"coordinador".equals(usuario.getRol())) {
+        if(!estaLogueadoComo(usuario, "coordinador"))
+        {
             return "redirect:/login";
         }
         Sistema sistema = new Sistema();
@@ -402,7 +414,8 @@ public class PaginasController {
     @GetMapping("/coordinador/tareas/nueva")
     public String nuevaTarea(HttpSession session, Model model) {
         Usuario usuario = (Usuario) session.getAttribute("usuario");
-        if (usuario == null || !"coordinador".equals(usuario.getRol())) {
+        if(!estaLogueadoComo(usuario, "coordinador"))
+        {
             return "redirect:/login";
         }
         model.addAttribute("tarea", null);
@@ -417,7 +430,8 @@ public class PaginasController {
                                @RequestParam(required = false) Boolean activo,
                                HttpSession session) {
         Usuario usuario = (Usuario) session.getAttribute("usuario");
-        if (usuario == null || !"coordinador".equals(usuario.getRol())) {
+        if(!estaLogueadoComo(usuario, "coordinador"))
+        {
             return "redirect:/login";
         }
 
@@ -437,7 +451,8 @@ public class PaginasController {
     @GetMapping("/coordinador/tareas/editar")
     public String editarTarea(@RequestParam int id, HttpSession session, Model model) {
         Usuario usuario = (Usuario) session.getAttribute("usuario");
-        if (usuario == null || !"coordinador".equals(usuario.getRol())) {
+        if(!estaLogueadoComo(usuario, "coordinador"))
+        {
             return "redirect:/login";
         }
         Sistema sistema = new Sistema();
@@ -455,7 +470,8 @@ public class PaginasController {
                                   @RequestParam(required = false) Boolean activo,
                                   HttpSession session) {
         Usuario usuario = (Usuario) session.getAttribute("usuario");
-        if (usuario == null || !"coordinador".equals(usuario.getRol())) {
+        if(!estaLogueadoComo(usuario, "coordinador"))
+        {
             return "redirect:/login";
         }
 
@@ -475,7 +491,8 @@ public class PaginasController {
     @GetMapping("/coordinador/tareas/eliminar")
     public String eliminarTarea(@RequestParam int id, HttpSession session) {
         Usuario usuario = (Usuario) session.getAttribute("usuario");
-        if (usuario == null || !"coordinador".equals(usuario.getRol())) {
+        if(!estaLogueadoComo(usuario, "coordinador"))
+        {
             return "redirect:/login";
         }
         Sistema sistema = new Sistema();
@@ -490,10 +507,11 @@ public class PaginasController {
         if (usuario == null) {
             return "redirect:/login";
         }
+
         Sistema sistema = new Sistema();
-        List<Tarea> tareasActivas = sistema.listarTareas().stream()
-                .filter(Tarea::isActivo)
-                .collect(Collectors.toList());
+        // Llamamos directamente al nuevo método optimizado
+        List<Tarea> tareasActivas = sistema.listarTareasActivas();
+
         model.addAttribute("tareas", tareasActivas);
         return "tutor/tareas";
     }
@@ -620,6 +638,56 @@ public String nuevoFormato(HttpSession session) {
             }
         } catch (Exception e) {
             return ResponseEntity.internalServerError().build();
+        }
+    }
+    
+    @GetMapping("/cambiar-password")
+    public String mostrarFormularioPassword(HttpSession session) {
+        Usuario usuario = (Usuario) session.getAttribute("usuario");
+        if(usuario == null) {
+            return "redirect:/login";
+        }
+        // Devuelve el HTML directo (ej: templates/cambiar-password.html)
+        return "cambiar-password"; 
+    }
+    
+    @PostMapping("/cambiar-password")
+    public String procesarcambioPassword(@RequestParam String vieja,
+            @RequestParam String nueva1, 
+            @RequestParam String nueva2, 
+            @RequestParam int id,
+            HttpSession session,
+            Model model,
+            RedirectAttributes redirectAttributes)
+    {
+        Usuario usuario = (Usuario) session.getAttribute("usuario");
+        if(usuario==null || usuario.getId()!=id)
+        {
+            return "redirect:/login";
+        }
+        Sistema sistema=new Sistema();
+        if(!nueva1.equals(nueva2))
+        {
+            model.addAttribute("error", "Las contraseñas nuevas no coinciden.");
+            return "cambiar-password"; 
+        }
+        if(vieja.equals(nueva1))
+        {
+            model.addAttribute("error", "La contraseña antigua y la nueva son iguales.");
+            return "cambiar-password"; 
+        }
+        boolean permitirCambio=sistema.cambiarPassword(vieja, nueva1, id);
+        if(permitirCambio)
+        {
+            session.invalidate(); // 2. Destruimos la sesión por seguridad
+            
+            // 3. Usamos FLASH para que el mensaje sobreviva al REDIRECT
+            redirectAttributes.addFlashAttribute("mensajes", "Se ha cerrado la sesión debido a un cambio de contraseña, vuelva a ingresar con la nueva contraseña.");
+            return "redirect:/login"; 
+        }else
+        {
+            model.addAttribute("error", "Asegúrese que los datos esten correctamente diligenciados");
+            return "cambiar-password"; 
         }
     }
 }

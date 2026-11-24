@@ -4,14 +4,21 @@
 <head>
     <title>Dashboard - Tutor</title>
     <link rel="stylesheet" href="/css/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
 
 <body>
+    <img src="/css/img/escudo.png" alt="Escudo Uniguajira" class="escudo-esquina">
     <header>
         <h1>Panel del tutor</h1>
     </header>
     <section>
         <h2>Mis informes de tutorias</h2>
+        <div th:if="${param.error != null}" class="error">
+            <p th:if="${param.error[0] == 'carpeta'}">Error interno: No se pudo preparar el almacenamiento en el servidor.</p>
+            <p th:if="${param.error[0] == 'archivo'}">Error al subir el archivo. Inténtalo de nuevo.</p>
+        </div>
 
         <table>
             <thead>
@@ -46,7 +53,9 @@
             </tbody>
         </table>
         <br>
-        <button type="button" onclick="window.location.href='subir-informe'">Subir nuevo informe</button>
+        <a href="/cambiar-password">Cambiar contraseña</a>
+        <p></p>
+        <button type="button" onclick="window.location.href='/tutor/subir-informe'">Subir nuevo informe</button>
         <button type="button" onclick="window.location.href='/tutor/tareas'">Ver tareas</button>
         <button type="button" onclick="window.location.href='/tutor/formatos'">Ver formatos</button>
         <button type="button" onclick="window.location.href='/logout'">Cerrar sesión</button>

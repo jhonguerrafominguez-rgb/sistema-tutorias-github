@@ -51,6 +51,10 @@ public class Sistema {
     public List<Tarea> listarTareas() {
         return bd.listarTareas();
     }
+    
+    public List<Tarea> listarTareasActivas() {
+        return bd.listarTareasActivas();
+    }
 
     public Tarea buscarTareaPorId(int id) {
         return bd.buscarTareaPorId(id);
@@ -76,5 +80,10 @@ public class Sistema {
 
     public void eliminarFormato(int id) {
         bd.eliminarFormato(id);
+    }
+    
+    public boolean cambiarPassword(String vieja, String nueva, int id)
+    {
+        return bd.cambiarPassword(vieja, nueva, id);
     }
 }

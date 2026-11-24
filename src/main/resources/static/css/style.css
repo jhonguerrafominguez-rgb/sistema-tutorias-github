@@ -1,23 +1,31 @@
+body {
+    background-color: darkorange;
+    margin: 0; /* Quitamos el margen izquierdo */
+    padding: 20px;
+    font-family: Arial, sans-serif; /* Para que se vea más limpio */
+    display: flex; /* Usamos Flexbox para centrar todo */
+    flex-direction: column;
+    align-items: center; /* Centra la cabecera y la caja blanca */
+}
+
 header h1 {
     color: white;
     background-color: red;
-    padding: 0.5rem;
-    width: 28rem;
+    padding: 0.5rem 2rem; /* Un poco de espacio a los lados */
+    /* width: 28rem;  <- Quitamos el ancho fijo */
     border-radius: 1rem;
-}
-
-body {
-    background-color: darkorange;
-    margin-left: 2rem;
+    text-align: center;
 }
 
 section {
     color: black;
     background-color: white;
-    max-width: 50%;
-    padding: 1rem;
+    width: 90%; /* En PC ocupará el 90%, pero... */
+    max-width: 1200px; /* ...nunca será más ancha de 1200px (ideal para leer) */
+    padding: 2rem;
     border-radius: 1rem;
     overflow-x: auto;
+    /* max-height: 40rem; <- Quitamos esto para que no haya scroll feo en PC */
 }
 
 section h2 {
@@ -119,6 +127,77 @@ textarea {
     color:red;
 }
 
+.mensajes {
+    color:greenyellow;
+}
+
 footer p {
     display: inline-block;
+}
+
+.descripcion-tarea {
+    white-space: pre-wrap;
+}
+
+/* Estilo para el escudo en la esquina */
+.escudo-esquina {
+    position: absolute;
+    top: 15px;   /* Distancia desde arriba */
+    left: 25px;  /* Distancia desde la izquierda */
+    height: 70px; /* Ajusta el tamaño a tu gusto */
+    width: auto;  /* Mantiene la proporción de la imagen */
+    z-index: 10;  /* Asegura que siempre esté por encima del fondo */
+    filter: brightness(1);
+    mix-blend-mode: multiply;
+}
+
+/* =========================================
+   AJUSTES PARA CELULARES (Pantallas < 768px)
+   ========================================= */
+@media (max-width: 768px) {
+    body {
+        margin-left: 0; /* Quitamos el margen para aprovechar la pantalla */
+        padding: 10px;  /* Un pequeño respiro a los lados */
+    }
+
+    header h1 {
+        width: 100%; /* La cabecera roja ocupa todo el ancho */
+        box-sizing: border-box;
+        font-size: 1.5rem; /* Letra un poco más pequeña */
+    }
+
+    section {
+        max-width: 100%; /* La caja blanca ocupa todo el ancho del celular */
+        max-height: none; /* Quitamos el límite de altura */
+    }
+
+    table {
+        width: 100%; /* La tabla ocupa todo el ancho */
+        height: auto; /* Quitamos la altura fija */
+        font-size: 0.85rem; /* Letra más pequeña para que quepa más */
+    }
+
+    /* Hacemos que los botones de acción (Aprobar, Rechazar, etc.) se adapten */
+    .aprobar, .rechazar, .eliminar {
+        width: 100%; /* Ocupan todo el ancho de su celda */
+        margin-bottom: 0.5rem;
+    }
+    
+    section button {
+        margin-bottom: 0.5rem; /* Separación entre botones del dashboard */
+        width: 100%; /* Botones grandes y fáciles de tocar con el dedo */
+    }
+    
+    /* Ajuste para el escudo en celulares (va dentro de tu @media actual) */
+    .escudo-esquina {
+        height: 35px; /* Lo hacemos un poco más pequeño */
+        top: 10px;    /* Reducimos la distancia al borde */
+        right: 10px;
+    }
+    
+    .escudo-esquina {
+        height: 40px; /* Más pequeño en celular */
+        top: 10px;
+        left: 10px;
+    }
 }

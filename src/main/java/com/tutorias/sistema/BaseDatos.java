@@ -25,7 +25,7 @@ public class BaseDatos {
             this.user = prop.getProperty("DB_USER");
             this.password = prop.getProperty("DB_PASSWORD");
         } catch (Exception e) {
-            e.printStackTrace();
+            System.out.println("Error al cargar configuración de la base de datos");
         }
     }
     
@@ -123,8 +123,14 @@ public class BaseDatos {
             pstmt.setString(1, nuevoEstado);
             pstmt.setString(2, motivoRechazo);
             pstmt.setInt(3, idInforme);
-            pstmt.executeUpdate();
-            System.out.println("Estado actualizado a: " + nuevoEstado);
+            int filasAfectadas=pstmt.executeUpdate();
+            if(filasAfectadas==1)
+            {
+                System.out.println("Estado actualizado a: " + nuevoEstado);
+            }else
+            {
+                System.out.println("Ha ocurrido un error al actualizar un estado");
+            }
         } catch (SQLException e) {
             System.out.println("Error al actualizar estado: " + e.getMessage());
         }
@@ -133,7 +139,7 @@ public class BaseDatos {
     public Usuario buscarPorEmailYPassword(String email, String password) {
         String sql = "select id,nombre,email,rol from usuarios where email = ? and password = ?";
         try (Connection conexion = getConnection();
-             PreparedStatement pstmt = conexion.prepareStatement(sql)) {
+            PreparedStatement pstmt = conexion.prepareStatement(sql)) {
             pstmt.setString(1, email);
             pstmt.setString(2, password);
             ResultSet rs =pstmt.executeQuery();
@@ -147,7 +153,7 @@ public class BaseDatos {
                 return u;
             }
         } catch (SQLException e) {
-            System.out.println("Error al actualizar estado: " + e.getMessage());
+            System.out.println("Error encontrar el usuario por gmail y password: " + e.getMessage());
         }
         return null;
     }
@@ -192,12 +198,12 @@ public class BaseDatos {
 
             // Eliminar archivo físico si existe
             if (archivo != null && !archivo.isEmpty()) {
-                Path rutaArchivo = Paths.get(System.getProperty("user.dir") + "/uploads/").resolve(archivo);
+                Path rutaArchivo = Paths.get(System.getProperty("user.dir"), "uploads", archivo);
                 try {
                     Files.deleteIfExists(rutaArchivo);
                     System.out.println("Archivo eliminado: " + archivo);
                 } catch (IOException e) {
-                    e.printStackTrace();
+                    System.out.println("Ha ocurrido un error al eliminar el archivo");
                 }
             }
 
@@ -262,6 +268,29 @@ public class BaseDatos {
         }
         return tareas;
     }
+    
+    public List<Tarea> listarTareasActivas() {
+    List<Tarea> tareas = new ArrayList<>();
+    // Modificamos el SQL para traer solo las activas
+    String sql = "SELECT * FROM tareas WHERE activo = true ORDER BY fecha_limite ASC";
+    try (Connection conexion = getConnection();
+         PreparedStatement pstmt = conexion.prepareStatement(sql);
+         ResultSet rs = pstmt.executeQuery()) {
+        while (rs.next()) {
+            Tarea t = new Tarea();
+            t.setId(rs.getInt("id"));
+            t.setTitulo(rs.getString("titulo"));
+            t.setDescripcion(rs.getString("descripcion"));
+            t.setFechaLimite(rs.getDate("fecha_limite").toLocalDate());
+            t.setActivo(rs.getBoolean("activo"));
+            tareas.add(t);
+        }
+    } catch (SQLException e) {
+        System.out.println("Error al listar tareas activas: " + e.getMessage());
+    }
+    return tareas;
+}
+
     
     public Tarea buscarTareaPorId(int id) {
         String sql = "SELECT * FROM tareas WHERE id = ?";
@@ -372,9 +401,14 @@ public class BaseDatos {
 
             // Borrar archivo físico si existe
             if (archivo != null && !archivo.isEmpty()) {
-                Path rutaArchivo = Paths.get(System.getProperty("user.dir") + "/uploads/formatos/").resolve(archivo);
+                Path rutaArchivo = Paths.get(System.getProperty("user.dir"), "uploads", "formatos", archivo);
                 try {
-                    Files.deleteIfExists(rutaArchivo);
+                    boolean borrado=Files.deleteIfExists(rutaArchivo);
+                    if (borrado) {
+                        System.out.println("Éxito: el archivo existía y fue borrado.");
+                    } else {
+                        System.out.println("Alerta: El archivo NO existía en el disco (posible error de ruta).");
+                    }
                 } catch (IOException e) {
                     e.printStackTrace();
                 }
@@ -382,6 +416,30 @@ public class BaseDatos {
             System.out.println("Formato eliminado");
         } catch (SQLException e) {
             e.printStackTrace();
+        }
+    }
+    
+    public boolean cambiarPassword(String vieja, String nueva, int id)
+    {
+        String sql = "UPDATE usuarios SET password=? WHERE id=? AND password=?";
+        try(Connection conexion = getConnection();
+                PreparedStatement pstmt = conexion.prepareStatement(sql))
+        {
+            pstmt.setString(1, nueva);
+            pstmt.setInt(2, id);
+            pstmt.setString(3, vieja);
+            int filas=pstmt.executeUpdate();
+            if(filas==0)
+            {
+                System.out.println("No se modifico ningun registro en cambiarPassword");
+                return false;
+            }
+            
+            return true;
+        }catch(SQLException e)
+        {
+            System.out.println("Ha ocurrido un error en el metodo cambiarPassword de la clase BaseDatos");
+            return false;
         }
     }
 }
